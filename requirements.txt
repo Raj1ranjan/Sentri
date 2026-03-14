@@ -1,0 +1,6 @@
+PySide6
+google-genai
+python-dotenv
+sentence-transformers
+chromadb
+cryptography

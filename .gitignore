@@ -1,0 +1,38 @@
+# Virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Environment / secrets
+.env
+.env.*
+
+# Data (user-specific, contains API keys and personal memory)
+data/config.json
+data/memory/
+data/chats/
+
+# User-specific brain data (PII / personal tasks)
+brain/memory.json
+brain/tasks.json
+brain/task.json
+
+# ChromaDB
+chroma_db/
+*.db
+
+# Test artifacts
+test.png
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
