@@ -20,3 +20,6 @@ class FileTool:
             return reply
 
         return f"I'm sorry, sir. I couldn't find anything matching '{filename}'."
+
+    def run(self, user_input: str):
+        return self.execute(user_input)

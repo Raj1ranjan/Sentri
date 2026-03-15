@@ -233,21 +233,17 @@ class SentriController:
             research_prompt = f"Write a short research summary about: {topic}\n\nUse the information below:\n{all_results}\n\nInclude:\n- overview\n- specs\n- price (if known)\n- release timeline"
             return self.llm.generate(research_prompt)
 
-        # 2️⃣ Smart Web Search Routing
-        web_keywords = ["price", "cost", "how much", "cheapest", "flight", "train", "ticket", "latest", "news", "specs"]
+        # 2️⃣ News Tool (must run before web search to avoid LLM rewrite)
+        if "news" in lower and "search" not in lower:
+            if self.news_tool:
+                return "[STATE:news]\n" + self.news_tool.get_top_news()
+
+        # 3️⃣ Smart Web Search Routing
+        web_keywords = ["price", "cost", "how much", "cheapest", "flight", "train", "ticket", "latest", "specs"]
         if any(word in lower for word in web_keywords) and self.web_search_tool:
             results = self.web_search_tool.search(user_input)
             summary_prompt = f"Answer the user's question using the search results.\n\nUser question:\n{user_input}\n\nSearch results:\n{results}\n\nIf the question is about flights or tickets:\n- give an estimated price range\n- mention airlines if possible\n\nKeep the answer short."
             return self.llm.generate(summary_prompt)
-
-        # News Tool Logic
-        if "news" in lower and "search" not in lower:
-            if self.news_tool:
-                headlines = self.news_tool.get_top_news()
-                response = "📰 Today's News, sir:\n\n"
-                for h in headlines:
-                    response += f"• {h['title']}\n"
-                return "[STATE:news]\n" + response
 
         # -------- WINDOW MANAGEMENT ROUTING -------------
         if "close window" in lower:

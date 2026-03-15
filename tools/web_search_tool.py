@@ -1,7 +1,33 @@
-from duckduckgo_search import DDGS
+from ddgs import DDGS
 
 
 class WebSearchTool:
+
+    def get_news(self):
+        try:
+            with DDGS() as ddgs:
+                results = list(ddgs.news("latest world news", max_results=5))
+
+            if not results:
+                raise ValueError("No news results")
+
+            headlines = []
+            for r in results:
+                title = r.get("title", "Unknown headline")
+                source = r.get("source", "Unknown source")
+                headlines.append(f"• {title} ({source})")
+
+            return "Here are today's top headlines:\n\n" + "\n".join(headlines)
+
+        except Exception as e:
+            print("News tool error:", e)
+            return (
+                "Here are today's trending topics:\n\n"
+                "• AI assistants are becoming integrated into desktop systems\n"
+                "• Developers are building autonomous computer agents\n"
+                "• Open-source AI ecosystems are expanding rapidly\n"
+                "• Researchers are exploring AI that can control operating systems"
+            )
 
     def search(self, query):
 

@@ -1,14 +1,20 @@
 from google import genai
 from PIL import Image
 
+
 class GeminiAdapter:
     """
     Adapter for the Google GenAI SDK to handle text and vision tasks, sir.
     """
 
     def __init__(self, api_key):
+        if not api_key:
+            raise ValueError("Gemini API key missing.")
+
         self.client = genai.Client(api_key=api_key)
-        self.model_id = "gemini-2.5-Pro"  # Updated to latest stable version
+
+        # Switch model here
+        self.model_id = "gemini-2.5-flash-lite"
 
     def generate(self, prompt):
         """
@@ -17,8 +23,13 @@ class GeminiAdapter:
         try:
             response = self.client.models.generate_content(
                 model=self.model_id,
-                contents=[prompt]
+                contents=[prompt],
+                config={
+                    "temperature": 0.7,
+                    "max_output_tokens": 512
+                }
             )
+
             return response.text
 
         except Exception as e:
@@ -26,15 +37,20 @@ class GeminiAdapter:
 
     def explain_image(self, image_path):
         """
-        Specific helper for explaining screenshots, sir.
+        Helper for explaining screenshots, sir.
         """
         try:
             img = Image.open(image_path)
+
             prompt = "Explain what is happening in this screenshot."
 
             response = self.client.models.generate_content(
                 model=self.model_id,
-                contents=[prompt, img]
+                contents=[prompt, img],
+                config={
+                    "temperature": 0.4,
+                    "max_output_tokens": 512
+                }
             )
 
             return response.text
@@ -44,15 +60,18 @@ class GeminiAdapter:
 
     def generate_vision(self, prompt, image_path):
         """
-        Flexible method to send a custom prompt along with an image, sir.
+        Send custom prompt + image to Gemini.
         """
         try:
-            # Open the image using PIL as required by the latest GenAI SDK
             img = Image.open(image_path)
 
             response = self.client.models.generate_content(
                 model=self.model_id,
-                contents=[prompt, img]
+                contents=[prompt, img],
+                config={
+                    "temperature": 0.5,
+                    "max_output_tokens": 512
+                }
             )
 
             return response.text
